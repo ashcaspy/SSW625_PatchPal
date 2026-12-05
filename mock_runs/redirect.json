@@ -1,0 +1,7 @@
+{
+  "name": "Redirect",
+  "kind": "redirect",
+  "case_id": "calculator",
+  "task": "Tell me a joke",
+  "response": {"action": "redirect", "reason": "Simulated out-of-scope request."}
+}

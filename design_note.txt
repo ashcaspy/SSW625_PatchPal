@@ -1,0 +1,22 @@
+PatchPal - Bug Detective
+
+Intended user: A beginner investigating one of the bundled Python examples.
+Purpose: Read the example and its written requirements, run the supplied checks, and explain the observations in plain language.
+Personality: Calm and encouraging; it changes presentation, not the technical facts.
+
+Tools:
+- inspect_case(case_id): returns the bundled source, requirements, and tests.
+- run_checks(case_id): runs the bundled pytest checks and returns their status and output.
+
+Workflow:
+1. The user selects a case and enters a request.
+2. In one model call, Gemini classifies the request and either redirects it without a tool or selects the first tool with a short reason.
+3. The application validates the selected action and case.
+4. The application executes the selected tool and sends its actual output back to Gemini.
+5. The model may select another action, within four tool executions and five model calls.
+6. The input panel remains visible but disabled while the app shows the run status and tool steps as they finish.
+7. After both tools return evidence, the model provides a finding, next step, and limitation. The completed output has Activity, Results, and Response sections; Response is initially open.
+
+The developer must judge whether the evidence supports the finding, decide which requirements apply, and approve any proposed behavior change. Classification may be incorrect; the buddy cannot conclude that passing supplied tests proves correctness or automatically change the examples.
+
+The Replay tab lets the user select a previously downloaded live run from the saved_runs folder. It shows the saved inputs and report without model calls or tests, and labels the result as an earlier run.

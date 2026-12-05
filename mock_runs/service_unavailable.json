@@ -1,0 +1,7 @@
+{
+  "name": "Service unavailable or timeout",
+  "kind": "error",
+  "case_id": "calculator",
+  "task": "Investigate this program and explain the most important result to a beginner.",
+  "message": "The model service is unavailable, timed out, or reached its quota. Please try again later or replay a saved run."
+}

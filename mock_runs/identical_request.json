@@ -1,0 +1,46 @@
+{
+  "name": "Identical request",
+  "kind": "cached",
+  "case_id": "calculator",
+  "task": "Investigate this program and explain the most important result to a beginner.",
+  "result": {
+    "case_id": "calculator",
+    "task": "Investigate this program and explain the most important result to a beginner.",
+    "model": "Mock model",
+    "simulated_evidence": true,
+    "trace": [
+      {
+        "action": "inspect_case",
+        "reason": "Simulated earlier inspection.",
+        "result": {
+          "case_id": "calculator",
+          "requirements": ["Simulated requirement: division should return fractional results."]
+        }
+      },
+      {
+        "action": "run_checks",
+        "reason": "Simulated earlier check.",
+        "result": {
+          "case_id": "calculator",
+          "status": "not_passed",
+          "output": "Simulated previous test output: the fractional division check failed."
+        }
+      }
+    ],
+    "inspection": {
+      "case_id": "calculator",
+      "requirements": ["Simulated requirement: division should return fractional results."]
+    },
+    "checks": {
+      "case_id": "calculator",
+      "status": "not_passed",
+      "output": "Simulated previous test output: the fractional division check failed."
+    },
+    "report": {
+      "finding": "The simulated fractional division check failed.",
+      "next_step": "Review the division behavior.",
+      "limitation": "This cached result is simulated; no checks were run."
+    },
+    "conclusion_reason": "This is a simulated earlier report."
+  }
+}

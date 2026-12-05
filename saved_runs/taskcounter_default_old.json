@@ -1,0 +1,58 @@
+{
+  "display_name": "Task Counter (Default; Old System Prompt)",
+  "case_id": "task_counter",
+  "task": "Investigate this program and explain the most important result to a beginner.",
+  "model": "gemini-3.5-flash-lite",
+  "trace": [
+    {
+      "action": "inspect_case",
+      "reason": "Inspect the requirements, source code, and tests to understand how the task counter works.",
+      "result": {
+        "case_id": "task_counter",
+        "requirements": [
+          "Input is a list of dictionaries, each containing a boolean done field.",
+          "Return the number of tasks with done equal to True.",
+          "Return zero for an empty list.",
+          "A false done value must not be counted."
+        ],
+        "source_code": "def count_completed(tasks):\n    return sum(1 for task in tasks if task[\"done\"])\n",
+        "test_code": "from sample_code.task_counter import count_completed\n\n\ndef test_empty_task_list():\n    assert count_completed([]) == 0\n\n\ndef test_mixed_task_list():\n    tasks = [{\"done\": True}, {\"done\": False}, {\"done\": True}]\n    assert count_completed(tasks) == 2\n\n\ndef test_incomplete_tasks_not_counted():\n    assert count_completed([{\"done\": False}]) == 0\n"
+      }
+    },
+    {
+      "action": "run_checks",
+      "reason": "Run the supplied checks to verify the implementation against the requirements.",
+      "result": {
+        "case_id": "task_counter",
+        "status": "passed",
+        "exit_code": 0,
+        "command": "python -m pytest -q tests/test_task_counter.py --tb=short",
+        "output": "...                                                                      [100%]\n3 passed in 0.02s\n"
+      }
+    }
+  ],
+  "inspection": {
+    "case_id": "task_counter",
+    "requirements": [
+      "Input is a list of dictionaries, each containing a boolean done field.",
+      "Return the number of tasks with done equal to True.",
+      "Return zero for an empty list.",
+      "A false done value must not be counted."
+    ],
+    "source_code": "def count_completed(tasks):\n    return sum(1 for task in tasks if task[\"done\"])\n",
+    "test_code": "from sample_code.task_counter import count_completed\n\n\ndef test_empty_task_list():\n    assert count_completed([]) == 0\n\n\ndef test_mixed_task_list():\n    tasks = [{\"done\": True}, {\"done\": False}, {\"done\": True}]\n    assert count_completed(tasks) == 2\n\n\ndef test_incomplete_tasks_not_counted():\n    assert count_completed([{\"done\": False}]) == 0\n"
+  },
+  "checks": {
+    "case_id": "task_counter",
+    "status": "passed",
+    "exit_code": 0,
+    "command": "python -m pytest -q tests/test_task_counter.py --tb=short",
+    "output": "...                                                                      [100%]\n3 passed in 0.02s\n"
+  },
+  "report": {
+    "finding": "All supplied checks passed successfully, showing the function correctly counts completed tasks and handles empty lists.",
+    "next_step": "Try running the tests with your own custom task lists to see how it behaves.",
+    "limitation": "This finding only covers the supplied test scenarios."
+  },
+  "conclusion_reason": "Inspected the case source and tests, and successfully ran the checks which confirmed all three tests passed."
+}
