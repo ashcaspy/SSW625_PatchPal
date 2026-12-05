@@ -32,26 +32,26 @@ st.set_page_config(page_title="PatchPal", page_icon="🔎")
 st.markdown(
     """
     <style>
-    .stApp { background: #fffaf4; }
-    [data-testid="stHeader"] { background: #fffaf4; }
+    .stApp { background: var(--background-color); }
+    [data-testid="stHeader"] { background: var(--background-color); }
     [data-testid="stMainBlockContainer"] { max-width: 860px; padding-top: 2rem; }
-    h1, h2, h3 { color: #58372c; }
+    h1, h2, h3 { color: var(--text-color); }
     .patchpal-hero {
-        background: #f9e8d9;
-        border: 1px solid #efd6c4;
+        background-color: rgba(169, 67, 46, 0.14);
+        border: 1px solid rgba(169, 67, 46, 0.3);
         border-radius: 18px;
         padding: 1.65rem 1.8rem;
         margin-bottom: 0.75rem;
     }
     .patchpal-eyebrow {
-        color: #963c29;
+        color: var(--primary-color);
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.09em;
         text-transform: uppercase;
     }
-    .patchpal-hero h1 { color: #58372c; margin: 0.25rem 0 0.4rem; padding: 0; }
-    .patchpal-hero p { color: #59473c; margin: 0; line-height: 1.6; }
+    .patchpal-hero h1 { color: var(--text-color); margin: 0.25rem 0 0.4rem; padding: 0; }
+    .patchpal-hero p { color: var(--text-color); margin: 0; line-height: 1.6; }
     [data-testid="stExpander"] > details > summary [data-testid="stMarkdownContainer"] p {
         color: #58372c;
         font-size: 1.15rem;
@@ -59,20 +59,10 @@ st.markdown(
     }
     [data-testid="stCaptionContainer"] { opacity: 0.85; }
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background: #fffdf9;
+        background: var(--secondary-background-color);
         border-radius: 16px;
     }
     div.stButton > button { border-radius: 9px; font-weight: 600; }
-    div.stButton > button[kind="primary"] {
-        background: #a9432e;
-        border-color: #a9432e;
-        color: #ffffff;
-    }
-    div.stButton > button[kind="primary"]:hover {
-        background: #873421;
-        border-color: #873421;
-        color: #ffffff;
-    }
     </style>
     """,
     unsafe_allow_html=True,
