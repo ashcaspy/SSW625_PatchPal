@@ -48,7 +48,7 @@ Python 3.11 was used for local testing.
 
 ## Investigate an example
 
-On the **Live** tab, choose an example, enter a request, and select **Run my buddy**. The inputs and buttons are disabled until the investigation finishes. The activity trace updates as tools return; model and test calls have timeouts, but there is no dedicated stop button.
+On the **Live** tab, choose an example, enter a request, and select **Run PatchPal**. The inputs and buttons are disabled until the investigation finishes. The activity trace updates as tools return; model and test calls have timeouts, but there is no dedicated stop button.
 
 Completed reports have three sections: **Activity** shows the tool trace, **Results** shows the observed evidence, and **Response** contains PatchPal's explanation. Passing the supplied checks does not prove a program is perfect. The Calculator and Average examples have intentionally failing checks; the Task counter checks pass.
 
@@ -58,11 +58,11 @@ Out-of-scope requests are redirected without running tools, while mixed requests
 
 If Gemini returns HTTP 429, PatchPal reports the rate or quota limit without automatically retrying. Wait before trying again, check the project's limits in Google AI Studio, or use a saved replay.
 
-## Replay a saved run
+## Replay a Saved PatchPal Run
 
 After a successful live run, select **Download this run for replay**. Review the downloaded JSON for personal or sensitive information, give it a unique `.json` filename, and place it in `saved_runs`. Optionally add a nonempty `"display_name"` string to the JSON; otherwise its filename appears in the selector.
 
-On the **Replay** tab, select a saved run and click **Replay a saved run**. Its example and request are read-only, and the result is labeled as an earlier run. Replays use no model calls or tests and have the same report layout as live results.
+On the **Replay** tab, select a saved run and click **Replay**. Its example and request are read-only, and the result is labeled as an earlier run. Replays use no model calls or tests and have the same report layout as live results.
 
 ## Local debugging
 

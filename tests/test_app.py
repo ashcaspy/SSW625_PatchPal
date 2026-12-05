@@ -69,14 +69,14 @@ def assert_report_layout(app, mock=False, tab_name="Live"):
     assert expanders[1].get("text")
     assert any("Finding:" in item.value for item in expanders[2].get("markdown"))
     page = list(tab)
-    title = "Start an investigation" if tab_name == "Live" else "Replay a saved run"
+    title = "Start a new PatchPal run" if tab_name == "Live" else "Replay a saved PatchPal run"
     heading = next(item for item in tab.subheader if item.value == title)
     assert page.index(heading) < page.index(expanders[0]) < page.index(expanders[1]) < page.index(expanders[2])
     if tab_name == "Live":
         example = next(widget for widget in tab.selectbox if widget.label == "Choose a classroom example")
         assert example.disabled == mock
         assert tab.text_area[0].disabled == mock
-        assert not next(button for button in tab.button if button.label == "Run my buddy").disabled
+        assert not next(button for button in tab.button if button.label == "Run PatchPal").disabled
     else:
         assert tab.text_input[0].disabled
         assert tab.text_area[0].disabled
@@ -88,7 +88,7 @@ def test_mock_investigation_uses_real_tools_without_gemini(monkeypatch):
     pauses = []
     monkeypatch.setattr(mock_model_module, "sleep", pauses.append)
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     mode, result = app.session_state["display"]
     assert mode == "mock"
@@ -101,7 +101,7 @@ def test_mock_investigation_uses_real_tools_without_gemini(monkeypatch):
     assert_report_layout(app, mock=True)
     assert pauses == [1, 1, 1]
 
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert app.session_state["display"][0] == "mock"
     assert len(pauses) == 6
 
@@ -116,7 +116,7 @@ def test_mock_scenarios_show_expected_states(monkeypatch, scenario, message, tra
     monkeypatch.setattr(mock_model_module, "sleep", pauses.append)
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
     app.selectbox[0].select(scenario).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert len(pauses) == call_count
     if message is None:
@@ -154,7 +154,7 @@ def test_mock_scenario_sets_read_only_inputs(monkeypatch, scenario, task):
     assert app.selectbox[1].value == "calculator"
     assert app.text_area[0].disabled
     assert app.text_area[0].value == task
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert calls == ([] if scenario == "Identical request" else [("calculator", task)])
     assert not app.selectbox[0].disabled
@@ -180,7 +180,7 @@ def test_mock_scenario_reads_edited_json(monkeypatch, tmp_path):
     assert len(app.tabs[0].selectbox[0].options) == 4
     assert app.tabs[0].selectbox[1].value == "task_counter"
     assert app.tabs[0].text_area[0].value == "Explain this edited scenario."
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert app.session_state["display"][1]["report"]["finding"] == "Edited simulated finding."
 
@@ -209,7 +209,7 @@ def test_mock_scenario_errors_are_explicit_and_do_not_affect_live_mode(monkeypat
     app = AppTest.from_file(str(ROOT / "app.py")).run()
     assert not app.exception
     assert not app.error
-    assert app.tabs[0].button[0].label == "Run my buddy"
+    assert app.tabs[0].button[0].label == "Run PatchPal"
 
 
 def test_identical_request_scenario_shows_simulated_cached_result_without_tools(monkeypatch):
@@ -224,7 +224,7 @@ def test_identical_request_scenario_shows_simulated_cached_result_without_tools(
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
     assert "Rate limit (429)" not in app.selectbox[0].options
     app.selectbox[0].select("Identical request").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     mode, result = app.session_state["display"]
     assert mode == "mock_cached"
@@ -246,7 +246,7 @@ def test_mock_replay_shows_replay_inputs_separately(monkeypatch, tmp_path):
     app = AppTest.from_file(str(tmp_path / "app.py"), default_timeout=15).run()
     app.tabs[0].selectbox[0].select("Redirect").run()
     app.tabs[1].selectbox[0].select("example.json").run()
-    press(app, "Replay a saved run")
+    press(app, "Replay")
     assert not app.exception
     assert app.tabs[0].selectbox[0].value == "Redirect"
     assert app.tabs[0].selectbox[1].value == "calculator"
@@ -261,24 +261,24 @@ def test_case_change_cache_and_reset(monkeypatch):
     monkeypatch.setenv("PATCHPAL_DEBUG", "1")
     monkeypatch.setattr(agent, "gemini_model", lambda _: (FakeClient(), fake_model()))
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert app.session_state["display"][1]["case_id"] == "calculator"
     assert app.session_state["display"][1]["checks"]["status"] == "not_passed"
     assert_report_layout(app)
 
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert app.session_state["display"][0] == "cached"
     assert_report_layout(app)
 
     app.selectbox[0].select("task_counter").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert app.session_state["display"][1]["case_id"] == "task_counter"
     assert app.session_state["display"][1]["checks"]["status"] == "passed"
 
     app.text_area[0].set_value("Suggest one more test.").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert app.session_state["display"][1]["task"] == "Suggest one more test."
     assert app.session_state["display"][1]["checks"]["status"] == "passed"
@@ -312,7 +312,7 @@ def test_live_trace_renders_each_result_before_the_next_model_call(monkeypatch):
 
     monkeypatch.setattr(agent, "gemini_model", lambda _: (FakeClient(), model))
     app = AppTest.from_file(str(ROOT / "app.py")).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert_report_layout(app)
     assert not app.get("status")
@@ -347,13 +347,13 @@ def test_inputs_are_disabled_during_the_model_call(monkeypatch):
     def model(context):
         assert seen["Choose a classroom example"]
         assert seen["What would you like PatchPal to investigate?"]
-        assert seen["Run my buddy"]
+        assert seen["Run PatchPal"]
         assert seen["Reset"]
         return ask(context)
 
     monkeypatch.setattr(agent, "gemini_model", lambda _: (FakeClient(), model))
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert_report_layout(app)
 
@@ -366,7 +366,7 @@ def test_request_remains_plain_text_after_redirect(monkeypatch):
     )
     app = AppTest.from_file(str(ROOT / "app.py")).run()
     app.text_area[0].set_value("<script>alert(1)</script>").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert app.text_area[0].value == "<script>alert(1)</script>"
     assert not app.text_area[0].disabled
@@ -376,7 +376,7 @@ def test_missing_service_and_saved_replay(monkeypatch, tmp_path):
     shutil.copy(ROOT / "app.py", tmp_path / "app.py")
     app = AppTest.from_file(str(tmp_path / "app.py")).run()
     assert [tab.label for tab in app.tabs] == ["Live", "Replay"]
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "not configured" in app.tabs[0].error[0].value
     assert any("No saved runs" in item.value for item in app.tabs[1].info)
 
@@ -387,7 +387,7 @@ def test_missing_service_and_saved_replay(monkeypatch, tmp_path):
     app.session_state["last_live_attempt"] = time.monotonic()
     app.run()
     app.tabs[1].selectbox[0].select("example.json").run()
-    press(app, "Replay a saved run")
+    press(app, "Replay")
     assert not app.exception
     assert app.tabs[1].text_input[0].value == "Task counter"
     assert app.tabs[1].text_area[0].value == "Example request"
@@ -421,13 +421,13 @@ def test_multiple_replays_use_display_name_and_filename_fallback(monkeypatch, tm
     app.tabs[1].selectbox[0].select("first.json").run()
     assert app.tabs[1].text_input[0].value == "Calculator"
     assert app.tabs[1].text_area[0].value == "First request"
-    press(app, "Replay a saved run")
+    press(app, "Replay")
     assert_report_layout(app, tab_name="Replay")
     app.tabs[1].selectbox[0].select("second.json").run()
     assert not app.tabs[1].get("expander")
     assert app.tabs[1].text_input[0].value == "Task counter"
     assert app.tabs[1].text_area[0].value == "Second request"
-    press(app, "Replay a saved run")
+    press(app, "Replay")
     assert not app.exception
     assert_report_layout(app, tab_name="Replay")
     second["task"] = "Updated request"
@@ -435,7 +435,7 @@ def test_multiple_replays_use_display_name_and_filename_fallback(monkeypatch, tm
     app.run()
     assert app.tabs[1].text_area[0].value == "Updated request"
     assert not app.tabs[1].get("expander")
-    press(app, "Replay a saved run")
+    press(app, "Replay")
     assert_report_layout(app, tab_name="Replay")
 
 
@@ -495,14 +495,14 @@ def test_model_service_failure_is_shown_without_a_live_result(monkeypatch):
 
     monkeypatch.setattr(agent, "gemini_model", lambda _: (client, unavailable))
     app = AppTest.from_file(str(ROOT / "app.py")).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert "unavailable" in app.error[0].value
     assert "display" not in app.session_state
     assert client.closed
     assert not app.selectbox[0].disabled
     assert not app.text_area[0].disabled
-    assert not next(button for button in app.button if button.label == "Run my buddy").disabled
+    assert not next(button for button in app.button if button.label == "Run PatchPal").disabled
 
 
 def test_failure_after_a_tool_keeps_a_collapsed_trace(monkeypatch):
@@ -519,7 +519,7 @@ def test_failure_after_a_tool_keeps_a_collapsed_trace(monkeypatch):
 
     monkeypatch.setattr(agent, "gemini_model", lambda _: (FakeClient(), model))
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert "unavailable" in app.error[0].value
     trace = app.get("expander")
@@ -548,12 +548,12 @@ def test_out_of_scope_request_shows_redirect_without_tools(monkeypatch, task):
     monkeypatch.setitem(agent.TOOLS, "run_checks", unexpected_tool)
     app = AppTest.from_file(str(ROOT / "app.py")).run()
     app.text_area[0].set_value(task).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert any("no tools were run" in item.value.lower() for item in app.info)
     assert not app.success
     assert client.closed
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert len(calls) == 1
     assert any("no tools were run" in item.value.lower() for item in app.info)
     assert not app.success
@@ -563,11 +563,11 @@ def test_long_and_empty_requests_are_rejected_before_model_access(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     app = AppTest.from_file(str(ROOT / "app.py")).run()
     app.text_area[0].set_value("x" * 501).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "500" in app.error[0].value
     assert "last_live_attempt" not in app.session_state
     app.text_area[0].set_value("   ").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "enter a task" in app.error[0].value
     assert "last_live_attempt" not in app.session_state
 
@@ -582,25 +582,25 @@ def test_cooldown_survives_reset_and_allows_cached_runs(monkeypatch):
 
     monkeypatch.setattr(agent, "gemini_model", create_client)
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert len(calls) == 1
     app.session_state["last_live_attempt"] = time.monotonic()
 
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert app.session_state["display"][0] == "cached"
     assert len(calls) == 1
     app.selectbox[0].select("task_counter").run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "wait" in app.error[0].value.lower()
     assert len(calls) == 1
 
     press(app, "Reset")
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "wait" in app.error[0].value.lower()
     assert len(calls) == 1
     app.session_state["last_live_attempt"] = time.monotonic() - 61
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert len(calls) == 2
     assert app.session_state["display"][0] == "live"
@@ -618,11 +618,11 @@ def test_debug_bypasses_cooldown_but_not_input_limit(monkeypatch):
     monkeypatch.setattr(agent, "gemini_model", create_client)
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=15).run()
     app.session_state["last_live_attempt"] = time.monotonic()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert len(calls) == 1
     app.text_area[0].set_value("x" * 501).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "500" in app.error[0].value
     assert len(calls) == 1
 
@@ -633,7 +633,7 @@ def test_only_explicit_debug_value_bypasses_cooldown(monkeypatch, value):
     monkeypatch.setenv("PATCHPAL_DEBUG", value)
     app = AppTest.from_file(str(ROOT / "app.py")).run()
     app.session_state["last_live_attempt"] = time.monotonic()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "wait" in app.error[0].value.lower()
 
 
@@ -651,10 +651,10 @@ def test_service_failure_still_starts_cooldown(monkeypatch):
 
     monkeypatch.setattr(agent, "gemini_model", create_client)
     app = AppTest.from_file(str(ROOT / "app.py")).run()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert not app.exception
     assert "unavailable" in app.error[0].value
     app.session_state["last_live_attempt"] = time.monotonic()
-    press(app, "Run my buddy")
+    press(app, "Run PatchPal")
     assert "wait" in app.error[0].value.lower()
     assert len(calls) == 1

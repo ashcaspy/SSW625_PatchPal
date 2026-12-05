@@ -270,7 +270,7 @@ def show_controls(generation, disabled=False):
     st.session_state[task_key] = st.session_state.setdefault("task", DEFAULT_TASK)
 
     with controls_area.container(border=True):
-        st.subheader("Start an investigation")
+        st.subheader("Start a new PatchPal run")
         if MOCK_MODE:
             st.caption("Choose a mock scenario; its example and request are fixed.")
             st.selectbox(
@@ -296,7 +296,7 @@ def show_controls(generation, disabled=False):
             st.badge(f"Status: {status}", color=STATUS_COLORS[status])
         run_col, reset_col = st.columns(2)
         run_clicked = run_col.button(
-            "Run my buddy", key=f"run_{generation}", type="primary", width="stretch", disabled=disabled,
+            "Run PatchPal", key=f"run_{generation}", type="primary", width="stretch", disabled=disabled,
         )
         reset_col.button(
             "Reset", key=f"reset_{generation}", on_click=reset, width="stretch", disabled=disabled,
@@ -311,7 +311,7 @@ def update_replay_selection(widget_key):
 
 def show_replay_controls(generation, disabled=False):
     with replay_area.container(border=True):
-        st.subheader("Replay a saved run")
+        st.subheader("Replay a saved PatchPal run")
         st.caption("Choose an earlier run. Replays do not call the model or run tests.")
         try:
             runs = saved_runs()
@@ -360,7 +360,7 @@ def show_replay_controls(generation, disabled=False):
             "Saved request", key=task_key, disabled=True,
         )
         if st.button(
-            "Replay a saved run", key=f"replay_{generation}", disabled=disabled or run is None,
+            "Replay", key=f"replay_{generation}", type="primary", disabled=disabled or run is None,
         ):
             st.session_state["replay_display"] = (selected, run)
 
