@@ -1,0 +1,58 @@
+{
+  "display_name": "Average (What to do)",
+  "case_id": "average",
+  "task": "What do I do with this code?",
+  "model": "gemini-3.5-flash-lite",
+  "trace": [
+    {
+      "action": "inspect_case",
+      "reason": "Inspect the source code and requirements of the average case to understand what it does and how to get started.",
+      "result": {
+        "case_id": "average",
+        "requirements": [
+          "Input is a list of ordinary finite numbers.",
+          "Return the arithmetic mean for a nonempty list.",
+          "For [2, 4, 6], return 4. For [5], return 5.",
+          "For an empty list, raise ValueError with any appropriate message."
+        ],
+        "source_code": "def calculate_average(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n    return total / len(numbers)\n",
+        "test_code": "import pytest\nfrom sample_code.average import calculate_average\n\n\ndef test_average_of_three_numbers():\n    # Arrange\n    numbers = [2, 4, 6]\n    # Act\n    actual = calculate_average(numbers)\n    # Assert\n    assert actual == 4\n\n\ndef test_average_of_one_number():\n    assert calculate_average([5]) == 5\n\n\ndef test_average_of_empty_list():\n    with pytest.raises(ValueError):\n        calculate_average([])\n"
+      }
+    },
+    {
+      "action": "run_checks",
+      "reason": "We should run the tests to see if the current code already passes all the requirements or if something fails.",
+      "result": {
+        "case_id": "average",
+        "status": "not_passed",
+        "exit_code": 1,
+        "command": "python -m pytest -q tests/test_average.py --tb=short",
+        "output": "..F                                                                      [100%]\n=================================== FAILURES ===================================\n__________________________ test_average_of_empty_list __________________________\ntests/test_average.py:20: in test_average_of_empty_list\n    calculate_average([])\nsample_code/average.py:5: in calculate_average\n    return total / len(numbers)\n           ^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: division by zero\n=========================== short test summary info ============================\nFAILED tests/test_average.py::test_average_of_empty_list - ZeroDivisionError:...\n1 failed, 2 passed in 0.03s\n"
+      }
+    }
+  ],
+  "inspection": {
+    "case_id": "average",
+    "requirements": [
+      "Input is a list of ordinary finite numbers.",
+      "Return the arithmetic mean for a nonempty list.",
+      "For [2, 4, 6], return 4. For [5], return 5.",
+      "For an empty list, raise ValueError with any appropriate message."
+    ],
+    "source_code": "def calculate_average(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n    return total / len(numbers)\n",
+    "test_code": "import pytest\nfrom sample_code.average import calculate_average\n\n\ndef test_average_of_three_numbers():\n    # Arrange\n    numbers = [2, 4, 6]\n    # Act\n    actual = calculate_average(numbers)\n    # Assert\n    assert actual == 4\n\n\ndef test_average_of_one_number():\n    assert calculate_average([5]) == 5\n\n\ndef test_average_of_empty_list():\n    with pytest.raises(ValueError):\n        calculate_average([])\n"
+  },
+  "checks": {
+    "case_id": "average",
+    "status": "not_passed",
+    "exit_code": 1,
+    "command": "python -m pytest -q tests/test_average.py --tb=short",
+    "output": "..F                                                                      [100%]\n=================================== FAILURES ===================================\n__________________________ test_average_of_empty_list __________________________\ntests/test_average.py:20: in test_average_of_empty_list\n    calculate_average([])\nsample_code/average.py:5: in calculate_average\n    return total / len(numbers)\n           ^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: division by zero\n=========================== short test summary info ============================\nFAILED tests/test_average.py::test_average_of_empty_list - ZeroDivisionError:...\n1 failed, 2 passed in 0.03s\n"
+  },
+  "report": {
+    "finding": "When given an empty list, the calculate_average function attempts to divide the total by the length of the list, which is zero. This division by zero causes a ZeroDivisionError instead of raising the required ValueError.",
+    "next_step": "Try adding a check at the beginning of the function to see if the list is empty, and raise a ValueError if it is. This will prevent the division error and satisfy the requirements.",
+    "limitation": "The test results only show that the current implementation fails on an empty list and do not guarantee correctness for other un tested edge cases."
+  },
+  "conclusion_reason": "We have successfully inspected the source code and executed the tests, revealing that the empty list test fails with a ZeroDivisionError."
+}

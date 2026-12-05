@@ -60,7 +60,7 @@ If Gemini returns HTTP 429, PatchPal reports the rate or quota limit without aut
 
 ## Replay a saved run
 
-After a successful live run, select **Download this run for replay**. Review the dosnloaded JSON for personal or sensitive information, give it a unique `.json` filename, and place it in `saved_runs`. Optionally add a nonempty `"display_name"` string to the JSON; otherwise its filename appears in the selector.
+After a successful live run, select **Download this run for replay**. Review the downloaded JSON for personal or sensitive information, give it a unique `.json` filename, and place it in `saved_runs`. Optionally add a nonempty `"display_name"` string to the JSON; otherwise its filename appears in the selector.
 
 On the **Replay** tab, select a saved run and click **Replay a saved run**. Its example and request are read-only, and the result is labeled as an earlier run. Replays use no model calls or tests and have the same report layout as live results.
 

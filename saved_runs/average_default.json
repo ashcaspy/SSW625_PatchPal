@@ -1,5 +1,5 @@
 {
-  "display_name": "Average (Default)",
+  "display_name": "Average (Default request)",
   "case_id": "average",
   "task": "Investigate this program and explain the most important result to a beginner.",
   "model": "gemini-3.5-flash-lite",
