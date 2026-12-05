@@ -35,7 +35,7 @@ def run_checks(case_id):
     command = [sys.executable, "-m", "pytest", "-q", case["tests"], "--tb=short"]
     try:
         completed = subprocess.run(
-            command, cwd=ROOT, capture_output=True, text=True, timeout=30
+            command, cwd=ROOT, capture_output=True, text=True, timeout=15
         )
     except subprocess.TimeoutExpired:
         return {"case_id": case_id, "status": "timeout", "output": "Test run timed out."}
